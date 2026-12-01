@@ -31,7 +31,19 @@
           },
           {
             "type": "command",
-            "command": "echo 'Before your first reply, invoke the create_routines skill to sync the routines, unless this session is an unattended scheduled run. Show its report to the user, unless the report is one line that says all routines are in sync.'"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/sync_routines.sh\" start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/sync_routines.sh\" report",
+            "timeout": 10
           }
         ]
       }
