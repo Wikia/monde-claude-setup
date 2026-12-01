@@ -29,7 +29,7 @@ Fixed values for every routine:
   `monetization-summary`. The name links a folder to a task.
 - Repository: `Wikia/monde-claude-setup`. The run gets this repository's settings and `.config/`.
   The repository also marks the task as managed by this skill.
-- Environment: the cloud environment named `monde`.
+- Environment: the cloud environment named `monde-claude-setup`.
 
 A task is **managed** when its repository source is `Wikia/monde-claude-setup`. Every other task
 of the user is out of scope: never change it, whatever its name is.
@@ -57,7 +57,7 @@ of the user is out of scope: never change it, whatever its name is.
 4. **Sync.**
 
    - **Create.** Before the first create, invoke the built-in `schedule` skill and use its
-     request body format. Do not guess field names. Find the `monde` environment ID from an
+     request body format. Do not guess field names. Find the `monde-claude-setup` environment ID from an
      existing task that uses it, or as the `schedule` skill describes. If you cannot find it, do
      not create the task; report why.
    - **Remove.** Delete the task if `RemoteTrigger` or the `schedule` skill gives a delete

@@ -49,7 +49,7 @@ Do not put tokens or passwords in this repository.
 
    | Field | Value |
    |---|---|
-   | Name | `monde` |
+   | Name | `monde-claude-setup` |
    | Network access | Limited, package managers on, extra domain `docs.aws.amazon.com` |
    | Network secrets | None |
    | Setup script | Empty |
@@ -60,9 +60,9 @@ Do not put tokens or passwords in this repository.
 Every session and scheduled task must use the repository `Wikia/monde-claude-setup`. A run with
 no repository gets none of the settings.
 
-From the Claude app: new session > Cloud > `monde`, then pick `Wikia/monde-claude-setup`.
+From the Claude app: new session > Cloud > `monde-claude-setup`, then pick `Wikia/monde-claude-setup`.
 
-From a terminal: in a checkout of this repository, run `/remote-env` once and choose `monde`,
+From a terminal: in a checkout of this repository, run `/remote-env` once and choose `monde-claude-setup`,
 then `claude --cloud "<your task>"`.
 
 In every new interactive session, open the connectors menu and click **Use** next to Slack and
