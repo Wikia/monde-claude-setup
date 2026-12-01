@@ -23,6 +23,15 @@
           {
             "type": "command",
             "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then mkdir -p \"$HOME/.config\" && cp -R \"$CLAUDE_PROJECT_DIR/.config/.\" \"$HOME/.config/\"; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then bash \"$CLAUDE_PROJECT_DIR/env_settings/scripts/network_access_check.sh\"; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "echo 'Before your first reply, invoke the create_routines skill to sync the routines, unless this session is an unattended scheduled run. Show its report to the user, unless the report is one line that says all routines are in sync.'"
           }
         ]
       }
