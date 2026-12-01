@@ -15,5 +15,17 @@
       "mcp__Atlassian__lookupJiraAccountId",
       "Bash(jq:*)"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then mkdir -p \"$HOME/.config\" && cp -R \"$CLAUDE_PROJECT_DIR/.config/.\" \"$HOME/.config/\"; fi"
+          }
+        ]
+      }
+    ]
   }
 }

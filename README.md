@@ -16,30 +16,29 @@ The key goal is to enable the team to run the scheduled tasks on the same config
 
 ```bash
 monde-claude-setup/
-  Makefile
-  build-setup.sh           # builds the setup script
-  monde-cloud-env/
-    environment/           # what lands on the cloud machine: a mirror of $HOME
-    output_script/
-      setup-script.sh      # GENERATED from environment/; paste into the environment form
+  .claude/settings.json    # pre-approved tools, and the hook that installs .config/
+  .config/<plugin>/        # config files a plugin reads
+  .mcp.json                # project MCP servers
+  CLAUDE.md                # notes every session in this repo must know
 ```
 
-## What is in `environment/`
-
-Each file goes to the same path under `$HOME` on the machine.
+The repository is the configuration. A cloud session that has this repository as its working
+directory loads these files as project-level settings. There is no setup script and no build step.
 
 | Path | Purpose |
 |---|---|
-| `.config/<plugin>/` | Config files a plugin reads |
-| `.claude/settings.json` | Pre-approved tools |
-| `.claude/CLAUDE.md` | Notes every cloud session must know |
-| `.mcp.json` | MCP servers. Also added to `~/.claude.json`, where Claude Code reads user-level servers |
-| `.claude/skills/cloud-env-check/` | `/cloud-env-check`, which checks the environment |
+| `.claude/settings.json` | Pre-approved Slack, Atlassian and `jq` tools. Its SessionStart hook copies `.config/` to `$HOME/.config/` in cloud sessions |
+| `.config/<plugin>/` | Config files a plugin reads from `$HOME/.config/<plugin>/` |
+| `.mcp.json` | MCP servers offered to the session |
+| `CLAUDE.md` | Notes every session must know |
 
-Skip a step the plugin does not need. Changing an existing plugin's config is steps 4 and 5 only.
+The hook runs only when `CLAUDE_CODE_REMOTE` is `true`, so opening this repository on a laptop
+does not overwrite your own `~/.config`.
 
-Do not put tokens or passwords in `environment/`. The setup script is readable by everyone who
-uses the environment.
+To change a plugin's config, edit the file under `.config/` and merge to the branch the sessions
+use. The next session picks it up.
+
+Do not put tokens or passwords in this repository.
 
 ## One-time setup (per person)
 
@@ -51,21 +50,25 @@ uses the environment.
    | Field | Value |
    |---|---|
    | Name | `monde` |
-   | Repositories | None |
    | Network access | Limited, package managers on, extra domain `docs.aws.amazon.com` |
    | Network secrets | None |
-   | Setup script | The whole content of `monde-cloud-env/output_script/setup-script.sh` |
+   | Setup script | Empty |
    | Environment variables | None |
 
 ## Running a session
 
-From the Claude app: new session > Cloud > `monde`, then pick a repository or none.
+Every session and scheduled task must use the repository `Wikia/monde-claude-setup`. A run with
+no repository gets none of the settings.
 
-From a terminal: run `make set_cloud_env` once and choose `monde`, then
-`claude --cloud "<your task>"`.
+From the Claude app: new session > Cloud > `monde`, then pick `Wikia/monde-claude-setup`.
+
+From a terminal: in a checkout of this repository, run `/remote-env` once and choose `monde`,
+then `claude --cloud "<your task>"`.
 
 In every new interactive session, open the connectors menu and click **Use** next to Slack and
-Atlassian. Then run `/cloud-env-check`: every row must be PASS, with marketplace reach `blocked`.
+Atlassian.
+
+Settings are read at session start. A session that started before a change does not see it.
 
 ## Limits
 
@@ -78,7 +81,7 @@ Atlassian. Then run `/cloud-env-check`: every row must be PASS, with marketplace
   Wikia GitHub organisation owner to add it.
 - Connector tools are named `mcp__Slack__*` and `mcp__Atlassian__*` in the cloud.
 - Manual-only skills (`/bi-weekly-reporter`, `/monetization-summary:configure`) are hidden from
-  the model, so `/cloud-env-check` cannot see them. Type the command to confirm it is offered.
+  the model. Type the command to confirm it is offered.
 - `monetization-summary:artifact-report` does not work in the cloud: it needs a locally stored
   artifact URL.
 - Scheduled routines belong to one account and post as that person.
