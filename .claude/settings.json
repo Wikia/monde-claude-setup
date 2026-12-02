@@ -22,6 +22,10 @@
         "hooks": [
           {
             "type": "command",
+            "command": "echo \"$(date -u +%FT%TZ) SessionStart fired, HEAD=$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --short HEAD)\" >> /tmp/monde-session-start-hook.log"
+          },
+          {
+            "type": "command",
             "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then mkdir -p \"$HOME/.config\" && cp -R \"$CLAUDE_PROJECT_DIR/.config/.\" \"$HOME/.config/\"; fi"
           },
           {
