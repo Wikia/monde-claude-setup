@@ -90,8 +90,11 @@ Fixed values for every routine:
      empty, send `clear_mcp_connections: true`.
      With the cloud tools, use the tool's connector parameter.
      If a named connector is not connected, or the tool refuses the connectors, still create or
-     update the rest, and report `without connectors: <names>` with the task link, so the user
-     can attach them at claude.ai. A task without its connectors fails at run time.
+     update the rest, and add `Attach connectors by hand` to the report.
+   - **Repository.** If the tool has no way to attach the repository, still create or update
+     the rest, and add `Attach repository by hand` to the report.
+     A task without its connectors or its repository fails at run time, so the user must see
+     these lines.
    - **Duplicates.** Keep the enabled task. If none or several are enabled, keep the newest
      (`created_at`). Remove each other task as described in **Remove**.
    - **Remove.** Delete the task if a delete tool or action exists. If there is none, disable it
@@ -99,28 +102,48 @@ Fixed values for every routine:
      Report its claude.ai link so the user can delete it.
    - Never run a task.
 
-5. **Report.** If every folder is `in sync` and nothing was removed, reply with exactly one
-   line: `Routines: all N in sync.` Otherwise reply with:
+5. **Report.** If every folder is `in sync`, nothing was removed and nothing needs the user,
+   reply with exactly one line: `Routines: all N in sync.` Otherwise reply in this layout: one
+   line per routine, then one indented line for each detail that applies.
 
    ```markdown
    Routines synced with routines/:
-   - <name>: created | updated (<parts>) | removed | disabled and renamed (delete it at <link>) | invalid - <detail>
+   - <name>: created | updated (<parts>) | removed | invalid - <detail>
+     - Link: <claude.ai link of the task>
+     - Next run: <time>
+     - Attach connectors by hand: <connector_1>, <connector_2>
+     - Attach repository by hand: Wikia/monde-claude-setup
+     - Delete by hand: <claude.ai link of each task that was disabled and renamed>
+     - Failed: <action> - <error>
    ```
+
+   | Detail line | When to add it |
+   |---|---|
+   | `Link` | The task was created or updated, or another detail line needs the user to open it |
+   | `Next run` | The task was created and is enabled |
+   | `Attach connectors by hand` | The tool refused the connectors, or a named connector is not connected. List only the missing ones |
+   | `Attach repository by hand` | The tool could not attach the repository, or the task shows no repository source |
+   | `Delete by hand` | A duplicate or removed task could only be disabled and renamed |
+   | `Failed` | An action returned an error |
+
+   Do not add a detail line that does not apply. Leave out routines that are `in sync` and need
+   nothing.
 
    Example:
 
    ```markdown
    Routines synced with routines/:
-   - example-routine: created, next run 2026-12-03 07:00 Europe/Warsaw, https://claude.ai/code/routines/trig_1
-   - changed-routine: updated (prompt, schedule)
-   - twice-routine: updated (connectors); 1 duplicate disabled and renamed (delete it at https://claude.ai/code/routines/trig_2)
+   - monetization-summary: created
+     - Link: https://claude.ai/code/routines/trig_1
+     - Next run: 2026-12-03 07:00 Europe/Warsaw
+     - Attach connectors by hand: Slack
+     - Attach repository by hand: Wikia/monde-claude-setup
+   - bi-weekly-report: updated (prompt, schedule)
+     - Link: https://claude.ai/code/routines/trig_2
+     - Delete by hand: https://claude.ai/code/routines/trig_3
    - old-routine: removed
    - broken-routine: invalid - no schedule
    ```
-
-   Add `without connectors: <names>` to a line where connectors could not be attached. For each
-   created task, add the next run time and the claude.ai link that the tool returned. Report
-   every failed action with its error.
 
 ## Rules
 
