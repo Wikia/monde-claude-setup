@@ -99,16 +99,21 @@ The prompt of the scheduled task.
 
 | Situation | Action |
 |---|---|
-| An enabled task has the folder name | Skip. The prompt and the schedule are not compared |
-| No enabled task has the folder name | Create it, with this repository and the `monde-claude-setup` environment |
-| A task of this repository has no folder | Remove it. If the tools cannot delete, disable it and report the link |
+| No task has the folder name | Create it, with this repository and the `monde-claude-setup` environment |
+| One task has the folder name and is equal to `ROUTINE.md` | Skip |
+| One task has the folder name and differs from `ROUTINE.md` | Update the task: prompt, schedule, enabled state, connectors |
+| Two or more tasks have the folder name | Keep one, remove the others |
+| A task of this repository has no folder | Remove it |
+
+The folder name is the identifier: at most one task has it, active or paused. A session cannot
+delete a task, so "remove" disables it and renames it to `<name> (removed - delete me)`. Delete
+those at https://claude.ai/code/routines.
 
 Scheduled tasks belong to one account. The sync creates tasks for the person whose session runs
 it, and each task posts as that person.
 
 To change a plugin's config or a routine, edit the file and merge to the branch the sessions use.
-The next session picks it up. An existing task is not updated: remove it at
-https://claude.ai/code/routines and let the sync create it again.
+The next session picks it up and updates the task.
 
 ## One-time setup (per person)
 
