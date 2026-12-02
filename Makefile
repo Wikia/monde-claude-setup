@@ -16,9 +16,8 @@ check_env_settings:
 	bash "$$CLAUDE_PROJECT_DIR/env_settings/scripts/network_access_check.sh"
 	@echo "Network access check completed. /n"
 
+# Prints only the instruction for Claude. The sync itself runs in Claude's first turn.
 sync_routines:
-	@echo "Syncing routines..."
-	bash "$$CLAUDE_PROJECT_DIR/env_settings/scripts/sync_routines.sh" $(ACTION)
-	@echo "Routines sync completed. /n"
+	@bash "$$CLAUDE_PROJECT_DIR/env_settings/scripts/sync_routines.sh"
 
-.PHONY: set_cloud_env check_env_settings sync_routines start report
+.PHONY: set_cloud_env check_env_settings sync_routines

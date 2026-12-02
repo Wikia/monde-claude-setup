@@ -32,18 +32,7 @@
           },
           {
             "type": "command",
-            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then make sync_routines ACTION=start; fi",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then make sync_routines ACTION=report; fi",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then make sync_routines; fi",
             "timeout": 10
           }
         ]

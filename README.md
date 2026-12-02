@@ -30,7 +30,7 @@ monde-claude-setup/
       secrets.env.example
     scripts/
       network_access_check.sh     # compares network_access.yaml with what the session can reach
-      sync_routines.sh            # starts the routines sync and shows its report
+      sync_routines.sh            # tells the session to run the routines sync
   routines/<routine>/ROUTINE.md   # one scheduled task per folder
 ```
 
@@ -61,8 +61,7 @@ changes nothing there.
 |---|---|---|
 | SessionStart | `make set_cloud_env` | Appends a line to `/tmp/monde-session-start-hook.log`, then copies `.config/` to `$HOME/.config/` |
 | SessionStart | `make check_env_settings` | Runs `network_access_check.sh`. If the session's network access differs from `network_access.yaml`, the user gets a `⚠️ WARNING` that lists each difference |
-| SessionStart | `make sync_routines ACTION=start` | Tells the session to invoke `/create-routines` at the start of its first turn |
-| UserPromptSubmit | `make sync_routines ACTION=report` | Prints the report of a finished background sync, once |
+| SessionStart | `make sync_routines` | Tells the session to invoke `/create-routines` at the start of its first turn |
 
 Settings are read at session start. A session that started before a change does not see it.
 
