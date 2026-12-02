@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the create_routines skill in a background headless Claude when a session starts, and
+# Runs the create-routines skill in a background headless Claude when a session starts, and
 # shows its report on the user's next prompt.
 #
 #   sync_routines.sh start    SessionStart hook: launch the sync and return at once
@@ -15,7 +15,7 @@ state="${HOME}/.cache/monde-claude-setup"
 log="$state/routines_sync.log"          # output of the last sync
 unseen="$state/routines_sync.unseen"    # exists while a finished report is not shown yet
 lock="$state/routines_sync.lock"        # exists while a sync runs
-prompt="${MONDE_ROUTINES_SYNC_PROMPT:-/create_routines}"
+prompt="${MONDE_ROUTINES_SYNC_PROMPT:-/create-routines}"
 tools=(Skill ToolSearch RemoteTrigger Read Glob Grep "Bash(jq:*)" "Bash(ls:*)" "Bash(cat:*)")
 
 case "${1:-start}" in
@@ -48,7 +48,7 @@ case "${1:-start}" in
     rm -f "$unseen"
     # Nothing to say when every routine is in sync.
     if grep -q '^Routines: all [0-9]* in sync\.' "$log" && grep -q '^exit code: 0$' "$log"; then exit 0; fi
-    echo "The background routines sync (create_routines skill) finished. Show this report to the user before you answer:"
+    echo "The background routines sync (create-routines skill) finished. Show this report to the user before you answer:"
     echo
     cat "$log"
     ;;

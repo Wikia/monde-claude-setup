@@ -1,10 +1,10 @@
 ---
-name: create_routines
+name: create-routines
 description: Syncs the user's cloud scheduled tasks (routines) with this repository's routines/ folder. Creates a task for each folder that has none, skips folders whose task already exists, and removes tasks whose folder is gone. Use at session start, or when the user asks to create, sync or check the MonDE routines.
 context: fork
 ---
 
-# create_routines
+# create-routines
 
 Make the user's cloud scheduled tasks (routines) match the folders in `routines/`.
 
