@@ -2,6 +2,7 @@
 schedule : 0 7 * * 1-5 # Each Weekday at 7 AM
 cet_tz: true
 enabled: true
+connectors: [Slack, Atlassian]
 ---
 
 # Routine

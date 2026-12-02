@@ -89,6 +89,7 @@ Each folder `routines/<routine>/` is one cloud scheduled task. The folder name i
 schedule: 0 7 * * 1-5   # 5-field cron
 cet_tz: true            # true: Europe/Warsaw time. false or missing: UTC
 enabled: true           # missing: false
+connectors: [Slack]     # claude.ai connectors the run needs. missing: none
 ---
 
 The prompt of the scheduled task.

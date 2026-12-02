@@ -20,6 +20,7 @@ Each folder `routines/<folder>/` is one routine containing `ROUTINE.md` file. Ea
 | `schedule` | 5-field cron expression for scheduling
 | `cet_tz` | CET (Warsaw) timezone for the schedule. If `false` or missing use UTC
 | `enabled` | Whether the routine is enabled. If not set assume `false`
+| `connectors` | List of claude.ai connector names the run needs, for example `[Slack, Atlassian]`. If missing, attach none
 
 Do not create a task for it. Its existing task, if there is one, stays.
 
@@ -66,6 +67,15 @@ A task is **managed** when its repository source is `Wikia/monde-claude-setup`. 
      built-in `schedule` skill and use its request body format. Do not guess field names. Find the `monde-claude-setup` environment ID from an
      existing task that uses it, or as the `schedule` skill describes. If you cannot find it, do
      not create the task; report why.
+   - **Connectors.** Attach exactly the connectors in the `connectors` field. Match each name
+     to the user's connected claude.ai connectors, ignoring case.
+     With `RemoteTrigger`, send them in `mcp_connections` as `{connector_uuid, name, url}`; the
+     `schedule` skill lists the user's connectors with these values. If the field is missing or
+     empty, send `clear_mcp_connections: true`.
+     With the cloud tools, use the create tool's connector parameter.
+     If a named connector is not connected, or the tool refuses the connectors, still create the
+     task, and report `created without connectors: <names>` with the task link, so the user can
+     attach them at claude.ai. A task without its connectors fails at run time.
    - **Remove.** Delete the task if a delete tool or action exists. If there is none, disable the task with an update (`enabled: false`) and say in the
      report that it is disabled, not deleted, with its claude.ai link so the user can delete it.
    - Never run a task. Never remove a task that is not managed.
@@ -75,7 +85,7 @@ A task is **managed** when its repository source is `Wikia/monde-claude-setup`. 
 
    ```markdown
    Routines synced with routines/:
-   - <name>: created | removed | disabled (delete it at <link>) | invalid - <detail>
+   - <name>: created | created without connectors: <names> | removed | disabled (delete it at <link>) | invalid - <detail>
    ```
 
    Example:
