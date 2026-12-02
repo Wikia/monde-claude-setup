@@ -1,0 +1,5 @@
+- type: limited
+- allowed_domains:
+  - knowledge-mcp.global.api.aws
+  - docs.aws.amazon.com
+- package_manager: True

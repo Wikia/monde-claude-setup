@@ -1,0 +1,56 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Slack__slack_read_channel",
+      "mcp__Slack__slack_read_thread",
+      "mcp__Slack__slack_read_canvas",
+      "mcp__Slack__slack_search_public_and_private",
+      "mcp__Slack__slack_search_channels",
+      "mcp__Slack__slack_search_users",
+      "mcp__Slack__slack_send_message",
+      "mcp__Atlassian__searchJiraIssuesUsingJql",
+      "mcp__Atlassian__getJiraIssue",
+      "mcp__Atlassian__searchConfluenceUsingCql",
+      "mcp__Atlassian__getConfluencePage",
+      "mcp__Atlassian__lookupJiraAccountId",
+      "Bash(jq:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"$(date -u +%FT%TZ) SessionStart fired, HEAD=$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --short HEAD)\" >> /tmp/monde-session-start-hook.log"
+          },
+          {
+            "type": "command",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then mkdir -p \"$HOME/.config\" && cp -R \"$CLAUDE_PROJECT_DIR/.config/.\" \"$HOME/.config/\"; fi"
+          },
+          {
+            "type": "command",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then bash \"$CLAUDE_PROJECT_DIR/env_settings/scripts/network_access_check.sh\"; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/sync_routines.sh\" start",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/sync_routines.sh\" report",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
