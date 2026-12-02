@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Runs the create-routines skill in a background headless Claude when a session starts, and
-# shows its report on the user's next prompt.
+# Syncs the routines when a session starts.
+#
+# Local session: runs the create-routines skill in a background headless Claude, and shows its
+# report on the user's next prompt.
+# Cloud session: a headless Claude has no scheduled-task tools there and the workspace is not
+# trusted, so this tells the main session to invoke the skill at the start of its first turn.
 #
 #   sync_routines.sh start    SessionStart hook: launch the sync and return at once
 #   sync_routines.sh report   UserPromptSubmit hook: print a finished report once
@@ -24,6 +28,10 @@ case "${1:-start}" in
     if [ ! -t 0 ] && command -v jq >/dev/null 2>&1; then
       src=$(jq -r '.source // "startup"' 2>/dev/null || echo startup)
       [ "$src" = startup ] || exit 0
+    fi
+    if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
+      echo "Before your first reply, invoke the create-routines skill to sync the routines, unless this session is an unattended scheduled run. Show its report to the user, unless the report is one line that says all routines are in sync."
+      exit 0
     fi
     command -v claude >/dev/null 2>&1 || exit 0
     mkdir -p "$state"

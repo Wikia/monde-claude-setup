@@ -39,11 +39,18 @@ of the user is out of scope: never change it, whatever its name is.
 1. **Read the folders.** List `routines/*/` in the project directory and read the two files of
    each folder.
 
-2. **Read the existing tasks.** Load `RemoteTrigger` with ToolSearch (`select:RemoteTrigger`) and
-   call it with `action: "list"`. The result is large and is saved to a file: read it with `jq`,
-   not in full. Follow `has_more` if it is true. The fields you need per task: `id`, `name`,
+2. **Read the existing tasks.** The scheduled-task tools have different names in different
+   sessions. Use the first set that exists:
+
+   | Session | Tools |
+   |---|---|
+   | Local CLI | `RemoteTrigger` with `action: "list"`, `"create"`, `"update"`. Load it with ToolSearch (`select:RemoteTrigger`) |
+   | Cloud | Tools named like `list_triggers`, `create_trigger`, `update_trigger`, `delete_trigger`. Find them with ToolSearch (query `trigger`) if they are not loaded |
+
+   List every task. If the result is saved to a file because it is large, read it with `jq`, not
+   in full. Follow `has_more` if it is true. The fields you need per task: `id`, `name`,
    `enabled`, and the repository in `session_request.config.sources`.
-   If `RemoteTrigger` is not available in this session, report that and stop.
+   If no tool can list the tasks, report that and stop. Change nothing.
 
 3. **Classify.**
 
@@ -56,12 +63,11 @@ of the user is out of scope: never change it, whatever its name is.
 
 4. **Sync.**
 
-   - **Create.** Before the first create, invoke the built-in `schedule` skill and use its
-     request body format. Do not guess field names. Find the `monde-claude-setup` environment ID from an
+   - **Create.** Use the create tool's own schema. With `RemoteTrigger`, first invoke the
+     built-in `schedule` skill and use its request body format. Do not guess field names. Find the `monde-claude-setup` environment ID from an
      existing task that uses it, or as the `schedule` skill describes. If you cannot find it, do
      not create the task; report why.
-   - **Remove.** Delete the task if `RemoteTrigger` or the `schedule` skill gives a delete
-     action. If there is none, disable the task with an update (`enabled: false`) and say in the
+   - **Remove.** Delete the task if a delete tool or action exists. If there is none, disable the task with an update (`enabled: false`) and say in the
      report that it is disabled, not deleted, with its claude.ai link so the user can delete it.
    - Never run a task. Never remove a task that is not managed.
 
@@ -73,7 +79,7 @@ of the user is out of scope: never change it, whatever its name is.
    - <name>: created | removed | disabled (delete it at <link>) | invalid - <detail>
    ```
 
-   For each created task, add the next run time and the claude.ai link that `RemoteTrigger`
+   For each created task, add the next run time and the claude.ai link that the tool
    returned. Report every failed action with its error.
 
 ## Rules
