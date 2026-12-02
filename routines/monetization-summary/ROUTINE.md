@@ -1,13 +1,18 @@
+---
+scheduling : 0 7 * * 1-5 # Each Weekday at 7 AM
+cet_tz: true
+enabled: true
+---
+
+# Routine
+
+## Action
+
 Run the MonDE monetization activity summary and post it to Slack. This is an unattended scheduled run: do not ask questions. If something blocks the run, post nothing and report the failure in the run notification.
 
 SCOPE LIMIT: the only thing this task sends or publishes is ONE Slack message to the destination channel. Do not create or update any artifact. Do not send DMs. Do not write to Confluence or Jira. Do not create or update any Slack canvas.
 
-KNOWN LIMITS OF THIS RUN (expected, not errors to fix):
-
-    - Slack tools are named `mcp__Slack__*`. Only read channel, read thread, search channels and send message exist. There is no canvas-read tool and no message-search tool. Scan each monitored channel with the read-channel tool for the time window, and read threads where needed
-    - No Confluence or Jira tools exist in unattended runs. Skip the Confluence scan. Do not treat this as a blocker.
-
-Steps checklist:
+## Steps
 
 1. [ ] Read config from `@monde-claude-setup/.config/monetization-summary/monde-claude-updates.yaml` and use it for step 2
 

@@ -22,20 +22,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"$(date -u +%FT%TZ) SessionStart fired, HEAD=$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --short HEAD)\" >> /tmp/monde-session-start-hook.log"
-          },
-          {
-            "type": "command",
-            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then mkdir -p \"$HOME/.config\" && cp -R \"$CLAUDE_PROJECT_DIR/.config/.\" \"$HOME/.config/\"; fi"
-          },
-          {
-            "type": "command",
-            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then bash \"$CLAUDE_PROJECT_DIR/env_settings/scripts/network_access_check.sh\"; fi",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then make set_cloud_env; fi",
             "timeout": 30
           },
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/sync_routines.sh\" start",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then make check_env_settings; fi",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then make sync_routines ACTION=start; fi",
             "timeout": 10
           }
         ]
@@ -46,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/sync_routines.sh\" report",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then make sync_routines ACTION=report; fi",
             "timeout": 10
           }
         ]

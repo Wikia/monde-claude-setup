@@ -1,6 +1,6 @@
 ---
 name: create-routines
-description: Syncs the user's cloud scheduled tasks (routines) with this repository's routines/ folder. Creates a task for each folder that has none, skips folders whose task already exists, and removes tasks whose folder is gone. Use at session start, or when the user asks to create, sync or check the MonDE routines.
+description: Syncs the user's cloud scheduled tasks (routines) with this repository's routines/ folder.
 context: fork
 ---
 
@@ -13,42 +13,41 @@ thing the main session sees, so make it the report described in step 5.
 
 ## Source of truth
 
-Each folder `routines/<folder>/` is one routine:
+Each folder `routines/<folder>/` is one routine containing `ROUTINE.md` file. Each field in front mater has its own purpose:
 
-| File | Meaning |
+| Field | Meaning |
 |---|---|
-| `TASK_PROMPT.md` | The prompt of the scheduled task, used word for word |
-| `schedule_cron.sh` | The first line that is not empty and does not start with `#` is a 5-field cron expression. If it has no `CRON_TZ=` prefix, use `CRON_TZ=Europe/Warsaw` |
+| `schedule` | 5-field cron expression for scheduling
+| `cet_tz` | CET (Warsaw) timezone for the schedule. If `false` or missing use UTC
+| `enabled` | Whether the routine is enabled. If not set assume `false`
 
-A folder that lacks one of the two files, or has no cron line, is `invalid`. Do not create a task
-for it. Its existing task, if there is one, stays.
+Do not create a task for it. Its existing task, if there is one, stays.
 
 Fixed values for every routine:
 
-- Name: the folder name, exactly. `routines/monetization-summary/` gives the task
+- `Name`: the folder name, exactly. `routines/monetization-summary/` gives the task. This is unique identifier of the routine.
   `monetization-summary`. The name links a folder to a task.
 - Repository: `Wikia/monde-claude-setup`. The run gets this repository's settings and `.config/`.
   The repository also marks the task as managed by this skill.
 - Environment: the cloud environment named `monde-claude-setup`.
 
-A task is **managed** when its repository source is `Wikia/monde-claude-setup`. Every other task
-of the user is out of scope: never change it, whatever its name is.
+A task is **managed** when its repository source is `Wikia/monde-claude-setup`. Every other task of the user is out of scope: never change it, whatever its name is.
 
 ## Steps
 
-1. **Read the folders.** List `routines/*/` in the project directory and read the two files of
+1. **Read the folders.** List `routines/*/` in the project directory and read the `ROUTINE.md` file of
    each folder.
 
-2. **Read the existing tasks.** The scheduled-task tools have different names in different
-   sessions. Use the first set that exists:
+2. **Read the existing tasks.** The `scheduled-task` tools have different names in different
+   sessions. We aim to set the cloud version. So if the cloud tools are available, prefer them.
+   We would like to set the cloud execution.
 
    | Session | Tools |
    |---|---|
    | Local CLI | `RemoteTrigger` with `action: "list"`, `"create"`, `"update"`. Load it with ToolSearch (`select:RemoteTrigger`) |
    | Cloud | Tools named like `list_triggers`, `create_trigger`, `update_trigger`, `delete_trigger`. Find them with ToolSearch (query `trigger`) if they are not loaded |
 
-   List every task. If the result is saved to a file because it is large, read it with `jq`, not
-   in full. Follow `has_more` if it is true. The fields you need per task: `id`, `name`,
+   List every task. If the result is saved to a file because it is large, read it with `jq`, not in full. Follow `has_more` if it is true. The fields you need per task: `id`, `name`,
    `enabled`, and the repository in `session_request.config.sources`.
    If no tool can list the tasks, report that and stop. Change nothing.
 
@@ -59,7 +58,7 @@ of the user is out of scope: never change it, whatever its name is.
    | `exists` | An enabled task has the folder name | Skip. Do not compare or update the prompt or the cron |
    | `missing` | No enabled task has the folder name | Create |
    | `removed` | An enabled managed task has a name that is not a folder in `routines/` | Remove |
-   | `invalid` | See above | Skip and report |
+   | `invalid` | Routine cannot be created due to missing or incorrect information | Skip and report |
 
 4. **Sync.**
 
@@ -74,9 +73,19 @@ of the user is out of scope: never change it, whatever its name is.
 5. **Report.** If nothing was created, removed or invalid, reply with exactly one line:
    `Routines: all N in sync.` Otherwise reply with:
 
-   ```
+   ```markdown
    Routines synced with routines/:
    - <name>: created | removed | disabled (delete it at <link>) | invalid - <detail>
+   ```
+
+   Example:
+
+   ```markdown
+   Routines synced with routines/:
+   - example-routine: created
+   - old-routine: removed
+   - disabled-routine: disabled (delete it at https://claude.ai/tasks/123)
+   - invalid-routine: invalid - 
    ```
 
    For each created task, add the next run time and the claude.ai link that the tool

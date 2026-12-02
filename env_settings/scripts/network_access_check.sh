@@ -28,14 +28,14 @@ $list
 Fix the environment form, or update the file."
   if command -v jq >/dev/null 2>&1; then
     jq -n --arg msg "$msg" '{
-      systemMessage: ("WARNING: " + $msg),
+      systemMessage: ("⚠️ WARNING: " + $msg),
       hookSpecificOutput: {
         hookEventName: "SessionStart",
-        additionalContext: ("Start your first reply with this warning to the user, before anything else:\n\nWARNING: " + $msg)
+        additionalContext: ("Start your first reply with this warning to the user, before anything else:\n\n⚠️ WARNING: " + $msg)
       }
     }'
   else
-    printf 'Start your first reply with this warning to the user, before anything else:\n\nWARNING: %s\n' "$msg"
+    printf 'Start your first reply with this warning to the user, before anything else:\n\n⚠️ WARNING: %s\n' "$msg"
   fi
   exit 0
 }
