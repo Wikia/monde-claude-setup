@@ -16,10 +16,22 @@ The key goal is to enable the team to run the scheduled tasks on the same config
 
 ```bash
 monde-claude-setup/
-  .claude/settings.json    # pre-approved tools, and the hook that installs .config/
-  .config/<plugin>/        # config files a plugin reads
-  .mcp.json                # project MCP servers
-  CLAUDE.md                # notes every session in this repo must know
+  .claude/
+    settings.json                 # pre-approved tools and the session hooks
+    skills/create-routines/       # /create-routines: syncs routines/ with cloud scheduled tasks
+  .config/<plugin>/               # config files a plugin reads
+  .mcp.json                       # project MCP servers
+  CLAUDE.md                       # notes every session in this repo must know
+  Makefile                        # the targets the hooks call
+  env_settings/
+    configs/
+      network_access.yaml         # the network access the environment form must have
+      network_secrets.yaml.example
+      secrets.env.example
+    scripts/
+      network_access_check.sh     # compares network_access.yaml with what the session can reach
+      sync_routines.sh            # starts the routines sync and shows its report
+  routines/<routine>/ROUTINE.md   # one scheduled task per folder
 ```
 
 The repository is the configuration. A cloud session that has this repository as its working
@@ -27,18 +39,75 @@ directory loads these files as project-level settings. There is no setup script 
 
 | Path | Purpose |
 |---|---|
-| `.claude/settings.json` | Pre-approved Slack, Atlassian and `jq` tools. Its SessionStart hook copies `.config/` to `$HOME/.config/` in cloud sessions |
+| `.claude/settings.json` | Pre-approved Slack, Atlassian and `jq` tools, and the hooks below |
+| `.claude/skills/create-routines/` | The skill that makes the user's cloud scheduled tasks match `routines/` |
 | `.config/<plugin>/` | Config files a plugin reads from `$HOME/.config/<plugin>/` |
-| `.mcp.json` | MCP servers offered to the session |
+| `.mcp.json` | MCP servers offered to the session: `aws-docs` and `aws-knowledge` |
 | `CLAUDE.md` | Notes every session must know |
+| `Makefile` | `set_cloud_env`, `check_env_settings` and `sync_routines`, called by the hooks |
+| `env_settings/configs/` | What the environment form must contain. The form cannot be read or set from a session, so these files are the record |
+| `env_settings/scripts/` | The scripts behind the Makefile targets |
+| `routines/` | The scheduled tasks, one folder each |
 
-The hook runs only when `CLAUDE_CODE_REMOTE` is `true`, so opening this repository on a laptop
-does not overwrite your own `~/.config`.
+Do not put tokens or passwords in this repository. Copy the `.example` files and keep the real
+values out of git.
 
-To change a plugin's config, edit the file under `.config/` and merge to the branch the sessions
-use. The next session picks it up.
+## Hooks
 
-Do not put tokens or passwords in this repository.
+All hooks run only when `CLAUDE_CODE_REMOTE` is `true`, so opening this repository on a laptop
+changes nothing there.
+
+| Event | Target | What it does |
+|---|---|---|
+| SessionStart | `make set_cloud_env` | Appends a line to `/tmp/monde-session-start-hook.log`, then copies `.config/` to `$HOME/.config/` |
+| SessionStart | `make check_env_settings` | Runs `network_access_check.sh`. If the session's network access differs from `network_access.yaml`, the user gets a `⚠️ WARNING` that lists each difference |
+| SessionStart | `make sync_routines ACTION=start` | Tells the session to invoke `/create-routines` at the start of its first turn |
+| UserPromptSubmit | `make sync_routines ACTION=report` | Prints the report of a finished background sync, once |
+
+Settings are read at session start. A session that started before a change does not see it.
+
+## Environment settings
+
+`env_settings/configs/network_access.yaml`:
+
+| Key | Meaning |
+|---|---|
+| `type` | `none`, `limited` or `full` |
+| `allowed_domains` | The extra domains of a `limited` environment |
+| `package_manager` | Whether package registries are reachable. Default: false |
+
+The check probes hosts, because the form itself cannot be read. It sees a missing allowed domain
+and a wrong `type`. It does not see an extra domain that the form allows and the file does not.
+
+## Routines
+
+Each folder `routines/<routine>/` is one cloud scheduled task. The folder name is the task name.
+`ROUTINE.md` holds the settings in its front matter and the prompt in its body:
+
+```markdown
+---
+schedule: 0 7 * * 1-5   # 5-field cron
+cet_tz: true            # true: Europe/Warsaw time. false or missing: UTC
+enabled: true           # missing: false
+---
+
+The prompt of the scheduled task.
+```
+
+`/create-routines` syncs the folders with the user's scheduled tasks:
+
+| Situation | Action |
+|---|---|
+| An enabled task has the folder name | Skip. The prompt and the schedule are not compared |
+| No enabled task has the folder name | Create it, with this repository and the `monde-claude-setup` environment |
+| A task of this repository has no folder | Remove it. If the tools cannot delete, disable it and report the link |
+
+Scheduled tasks belong to one account. The sync creates tasks for the person whose session runs
+it, and each task posts as that person.
+
+To change a plugin's config or a routine, edit the file and merge to the branch the sessions use.
+The next session picks it up. An existing task is not updated: remove it at
+https://claude.ai/code/routines and let the sync create it again.
 
 ## One-time setup (per person)
 
@@ -50,7 +119,7 @@ Do not put tokens or passwords in this repository.
    | Field | Value |
    |---|---|
    | Name | `monde-claude-setup` |
-   | Network access | Limited, package managers on, extra domain `docs.aws.amazon.com` |
+   | Network access | As in `env_settings/configs/network_access.yaml`: Limited, package managers on, extra domains `docs.aws.amazon.com` and `knowledge-mcp.global.api.aws` |
    | Network secrets | None |
    | Setup script | Empty |
    | Environment variables | None |
@@ -68,8 +137,6 @@ then `claude --cloud "<your task>"`.
 In every new interactive session, open the connectors menu and click **Use** next to Slack and
 Atlassian.
 
-Settings are read at session start. A session that started before a change does not see it.
-
 ## Limits
 
 - An environment cannot be created or updated from the CLI. Paste the values into the form.
@@ -85,3 +152,6 @@ Settings are read at session start. A session that started before a change does 
 - `monetization-summary:artifact-report` does not work in the cloud: it needs a locally stored
   artifact URL.
 - Scheduled routines belong to one account and post as that person.
+- A scheduled task cannot be deleted from a session. Delete it at https://claude.ai/code/routines.
+- A cloud session has no storage that survives the session. The routine name is the only link
+  between a folder and its task.
