@@ -101,7 +101,7 @@ The prompt of the scheduled task.
 | Situation | Action |
 |---|---|
 | The routine has another owner, or none | Skip. Nothing is created, changed or removed |
-| No task has the folder name | Create it, with this repository and the `monde-claude-setup` environment |
+| No task has the folder name | Create it, with the `monde-claude-setup` environment |
 | One task has the folder name and is equal to `ROUTINE.md` | Skip |
 | One task has the folder name and differs from `ROUTINE.md` | Update the task: prompt, schedule, enabled state, connectors |
 | Two or more tasks have the folder name | Update one, leave the others, report their links |
@@ -119,6 +119,11 @@ email, it changes nothing.
 To hand a routine over, change `owner` in a commit. The new owner's next session creates the
 task. The previous owner deletes their own task at https://claude.ai/code/routines; the sync
 reports it but does not remove it.
+
+**Repositories and connectors.** The scheduled-task tools cannot attach a repository, and in this
+organisation they refuse connectors. After the sync creates a task, open its link from the report
+and add the repositories `Wikia/monde-claude-setup` and `Wikia/fandom_plugins_marketplace`, and
+the connectors the report names. The report repeats the reminder until they are attached.
 
 **Removal.** The sync never removes, disables or renames a task that you set up by hand. It
 removes only a task of this repository whose folder is gone. A session cannot delete a task, so

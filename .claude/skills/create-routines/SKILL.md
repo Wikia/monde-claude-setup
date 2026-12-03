@@ -33,9 +33,10 @@ Fixed values for every routine:
 
 - Name: the folder name, exactly. `routines/monetization-summary/` gives the task
   `monetization-summary`. The name is the identifier of the routine: at most one task has it.
-- Repository: always `https://github.com/Wikia/monde-claude-setup`, on every task. The run gets
-  this repository's settings and `.config/`. Never create a task without it; see **Repository**
-  in step 6.
+- Repositories: every task needs `Wikia/monde-claude-setup` (the run gets this repository's
+  settings, skills and `.config/`) and `Wikia/fandom_plugins_marketplace` (the plugin
+  marketplace). The scheduled-task tools cannot set them, so the user attaches them by hand in
+  the claude.ai routines page. Do not try to set them; remind the user in the report.
 - Environment: the cloud environment named `monde-claude-setup`.
 
 ## Steps
@@ -93,7 +94,8 @@ Fixed values for every routine:
    | `invalid` | See above | Skip and report |
 
    The definition is: the prompt, the schedule with its timezone, the enabled state, the
-   connectors, the repository and the environment.
+   connectors and the environment. The repositories are not part of it: a task that lacks them
+   is not `changed`.
 
    - Compare prompts after trimming trailing whitespace on each line.
    - A task whose name is not a folder in `routines/` is `removed` only if its repository source is `Wikia/monde-claude-setup`.
@@ -124,23 +126,15 @@ Fixed values for every routine:
       - If a named connector is not connected, or the tool refuses the connectors, still create or
         update the rest, and add `Attach connectors by hand` to the report.
 
-   - **Repository.** Every task must have the repositories
-     `https://github.com/Wikia/monde-claude-setup` as its source and `https://github.com/Wikia/fandom_plugins_marketplace.git` as marketplace plugins. Setting it is part of create,
-     not an optional extra.
-      - With `RemoteTrigger`, put it in the create body:
-        `job_config.ccr.session_context.sources = [{"git_repository": {"url": "https://github.com/Wikia/monde-claude-setup"}}, {"git_repository": {"url": "https://github.com/Wikia/fandom_plugins_marketplace.git"}}]`.
-      - With the cloud tools, read the create tool's schema and use its parameter for the
-        repository or sources. The name can be `sources`, `repository`, `repo`, `git_repository`
-        or sit inside `session_context` or `job_config`. Do not skip it because the name differs.
-      - If the create tool has no such parameter, create the task, then set the repository with
-        the update tool in the same run.
-      - **Verify.** After each create or update, read the task back and check that
-        `session_request.config.sources` holds that repository. If it does not, try the update
-        once more. If it still does not, add `Attach repository by hand` to the report.
-      - An existing task with no repository, or with another one, is `changed`: set the
-        repository as above.
-      - A task without its connectors or its repository fails at run time, so the user must see
-        the `by hand` lines.
+   - **Repositories.**
+      - Do not set, add or change repositories on a task. The create and update tools have no
+        parameter for them.
+      - After the sync, for each task of a routine the user owns, check the repositories it
+        stores (`session_request.config.sources`). If `Wikia/monde-claude-setup` or
+        `Wikia/fandom_plugins_marketplace` is missing, add the `Attach repositories by hand`
+        line to the report with the missing ones. Do this also for a task that is `in sync`.
+      - A task without its connectors or its repositories fails at run time, so the user must
+        see the `by hand` lines.
 
    - **Duplicates.**
       - Pick the enabled task.
@@ -161,11 +155,11 @@ Fixed values for every routine:
 
    ```markdown
    Routines synced with routines/:
-   - <name>: created | updated (<parts>) | removed | invalid - <detail> | skipped - owned by <owner> | skipped - no owner
+   - <name>: created | updated (<parts>) | in sync | removed | invalid - <detail> | skipped - owned by <owner> | skipped - no owner
      - Link: <claude.ai link of the task>
      - Next run: <time>
      - Attach connectors by hand: <connector_1>, <connector_2>
-     - Attach repository by hand: Wikia/monde-claude-setup
+     - Attach repositories by hand: <missing repositories>
      - Delete by hand: <claude.ai link of each task that was disabled and renamed>
      - Other tasks with this name, not changed: <links>
      - You also have a task with this name: <link>. Delete it by hand if it is a copy.
@@ -175,10 +169,10 @@ Fixed values for every routine:
 
    | Detail line | When to add it |
    |---|---|
-   | `Link` | The task was created or updated, or another detail line needs the user to open it |
+   | `Link` | The task was created or updated, or another detail line needs the user to open it (always with a `by hand` line) |
    | `Next run` | The task was created and is enabled |
    | `Attach connectors by hand` | The tool refused the connectors, or a named connector is not connected. List only the missing ones |
-   | `Attach repository by hand` | The tool could not attach the repository, or the task shows no repository source |
+   | `Attach repositories by hand` | The task was created, or its stored repositories lack `Wikia/monde-claude-setup` or `Wikia/fandom_plugins_marketplace`. List the missing ones. The user adds them at the task's link |
    | `Delete by hand` | A removed task could only be disabled and renamed |
    | `Other tasks with this name, not changed` | The user owns the routine and has two or more tasks with its name |
    | `You also have a task with this name` | The routine is `not yours` or `unowned`, and the user has a task with its name |
@@ -186,7 +180,8 @@ Fixed values for every routine:
    | `Failed` | An action returned an error |
 
    Do not add a detail line that does not apply. Leave out routines that are `in sync` and need
-   nothing. Leave out a `not yours` routine when the user has no task with its name: for a
+   nothing. A routine that is `in sync` but needs a `by hand` step stays in the report as
+   `<name>: in sync`, with its link and the `by hand` lines. Leave out a `not yours` routine when the user has no task with its name: for a
    colleague of the owner that is the normal case, and it counts as in sync.
 
    Example:
@@ -197,9 +192,10 @@ Fixed values for every routine:
      - Link: https://claude.ai/code/routines/trig_1
      - Next run: 2026-12-03 07:00 Europe/Warsaw
      - Attach connectors by hand: Slack
-     - Attach repository by hand: Wikia/monde-claude-setup
+     - Attach repositories by hand: Wikia/monde-claude-setup, Wikia/fandom_plugins_marketplace
    - bi-weekly-report: updated (prompt, schedule)
      - Link: https://claude.ai/code/routines/trig_2
+     - Attach repositories by hand: Wikia/fandom_plugins_marketplace
      - Other tasks with this name, not changed: https://claude.ai/code/routines/trig_3
    - team-digest: skipped - owned by colleague@example.com
      - You also have a task with this name: https://claude.ai/code/routines/trig_4. Delete it by hand if it is a copy.
