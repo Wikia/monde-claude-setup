@@ -20,7 +20,7 @@ remote_sync_routines:
 	@bash "$$CLAUDE_PROJECT_DIR/env_settings/scripts/sync_routines.sh"
 
 
-make sync routines:
-	claude --cloud "Sync environmental settings + set routines"
+make sync_routines:
+	claude --cloud "Sync environmental settings + set routines" --permission-mode auto
 
 .PHONY: remote_set_cloud_env remote_check_env_settings remote_sync_routines
