@@ -38,5 +38,17 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "fandom-plugins": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/Wikia/fandom_plugins_marketplace.git"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "monetization-summary@fandom-plugins": true,
+    "bi-weekly-reporter@fandom-plugins": true
   }
 }
