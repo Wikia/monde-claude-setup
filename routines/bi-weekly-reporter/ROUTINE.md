@@ -7,7 +7,7 @@ owner: azuzo@fandom.com
 ---
 
 ## Bi-weekly gate (check first)
-This task fires every Monday but must run only every 2 weeks. Compute today's ISO week number (e.g. `date +%V`). If the ISO week number is ODD, stop immediately and do nothing (no Slack post). Continue only if it is EVEN.
+Compute today's ISO week number (e.g. `date +%V`). If the ISO week number is ODD, stop immediately and do nothing (no Slack post). Continue only if it is EVEN.
 Also skip if today is 2026-10-26 (that report was run manually). The first scheduled run is 2026-11-09.
 
 ## Task
