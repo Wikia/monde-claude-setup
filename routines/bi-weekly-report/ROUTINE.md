@@ -1,9 +1,9 @@
 ---
 schedule:  # At Fridays, each two weeks, at 10 AM. Starting from
 cet_tz: true
-enabled: false
+enabled: true
 connectors: [Slack, Atlassian]
-owner: azuzo@fandom.com
+owner: wbombola@fandom.com
 ---
 
 ## Bi-weekly gate (check first)
