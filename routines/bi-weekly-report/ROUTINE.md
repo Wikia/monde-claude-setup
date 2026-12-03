@@ -1,5 +1,5 @@
 ---
-schedule:  # At Fridays, each two weeks, at 10 AM. Starting from
+schedule:  5 * * * *
 cet_tz: true
 enabled: true
 connectors: [Slack, Atlassian]
