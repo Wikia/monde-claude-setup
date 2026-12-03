@@ -1,5 +1,7 @@
 - type: limited
 - allowed_domains:
+  - *.frame.claudeusercontent.com
+  - *.frame.staging.claudeusercontent.com
   - knowledge-mcp.global.api.aws
   - docs.aws.amazon.com
 - package_manager: True
