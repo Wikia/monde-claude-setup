@@ -1,9 +1,9 @@
 ---
 schedule:  5 * * * *
 cet_tz: true
-enabled: true
+enabled: false
 connectors: [Slack, Atlassian]
-owner: wbombola@fandom.com
+owner: azuzo@fandom.com
 ---
 
 ## Bi-weekly gate (check first)
