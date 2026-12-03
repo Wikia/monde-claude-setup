@@ -89,6 +89,7 @@ schedule: 0 7 * * 1-5   # 5-field cron
 cet_tz: true            # true: Europe/Warsaw time. false or missing: UTC
 enabled: true           # missing: false
 connectors: [Slack]     # claude.ai connectors the run needs. missing: none
+owner: you@fandom.com   # Claude login email of the one person who runs the routine. missing: nobody syncs it
 ---
 
 The prompt of the scheduled task.
@@ -98,18 +99,28 @@ The prompt of the scheduled task.
 
 | Situation | Action |
 |---|---|
+| The routine has another owner, or none | Skip. Nothing is created, changed or removed |
 | No task has the folder name | Create it, with this repository and the `monde-claude-setup` environment |
 | One task has the folder name and is equal to `ROUTINE.md` | Skip |
 | One task has the folder name and differs from `ROUTINE.md` | Update the task: prompt, schedule, enabled state, connectors |
-| Two or more tasks have the folder name | Keep one, remove the others |
+| Two or more tasks have the folder name | Update one, leave the others, report their links |
 | A task of this repository has no folder | Remove it |
 
-The folder name is the identifier: at most one task has it, active or paused. A session cannot
-delete a task, so "remove" disables it and renames it to `<name> (removed - delete me)`. Delete
-those at https://claude.ai/code/routines.
+The rows below the first one apply to the owner's session only.
 
-Scheduled tasks belong to one account. The sync creates tasks for the person whose session runs
-it, and each task posts as that person.
+**Ownership.** A scheduled task belongs to one account and posts as that person. `owner` is the
+shared state that keeps a routine on one account: only the owner's session creates or updates the
+task, and every other session skips it. The sync identifies the person by the email of their Claude
+login (`claude auth status`), not by the git email, which can differ. If it cannot find that
+email, it changes nothing.
+
+To hand a routine over, change `owner` in a commit. The new owner's next session creates the
+task. The previous owner deletes their own task at https://claude.ai/code/routines; the sync
+reports it but does not remove it.
+
+**Removal.** The sync never removes, disables or renames a task that you set up by hand. It
+removes only a task of this repository whose folder is gone. A session cannot delete a task, so
+"remove" disables it and renames it to `<name> (removed - delete me)`.
 
 To change a plugin's config or a routine, edit the file and merge to the branch the sessions use.
 The next session picks it up and updates the task.
