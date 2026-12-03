@@ -41,6 +41,7 @@ directory loads these files as project-level settings. There is no setup script 
 |---|---|
 | `.claude/settings.json` | Pre-approved Slack, Atlassian and `jq` tools, and the hooks below |
 | `.claude/skills/create-routines/` | The skill that makes the user's cloud scheduled tasks match `routines/` |
+| `.claude/skills/slack-report/`, `.claude/skills/bi-weekly-reporter/` | Copies of the two MonDE plugins' skills from `Wikia/fandom_plugins_marketplace`. A cloud session cannot clone that repository, so the routines use these copies. Change the original first, then copy it here again |
 | `.config/<plugin>/` | Config files a plugin reads from `$HOME/.config/<plugin>/` |
 | `.mcp.json` | MCP servers definitions |
 | `CLAUDE.md` | Notes every session must know |

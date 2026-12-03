@@ -33,7 +33,9 @@ Fixed values for every routine:
 
 - Name: the folder name, exactly. `routines/monetization-summary/` gives the task
   `monetization-summary`. The name is the identifier of the routine: at most one task has it.
-- Repository: `Wikia/monde-claude-setup`. The run gets this repository's settings and `.config/`.
+- Repository: always `https://github.com/Wikia/monde-claude-setup`, on every task. The run gets
+  this repository's settings and `.config/`. Never create a task without it; see **Repository**
+  in step 6.
 - Environment: the cloud environment named `monde-claude-setup`.
 
 ## Steps
@@ -122,11 +124,23 @@ Fixed values for every routine:
       - If a named connector is not connected, or the tool refuses the connectors, still create or
         update the rest, and add `Attach connectors by hand` to the report.
 
-   - **Repository.**
-      - If the tool has no way to attach the repository, still create or update
-        the rest, and add `Attach repository by hand` to the report.
+   - **Repository.** Every task must have the repositories
+     `https://github.com/Wikia/monde-claude-setup` as its source and `https://github.com/Wikia/fandom_plugins_marketplace.git` as marketplace plugins. Setting it is part of create,
+     not an optional extra.
+      - With `RemoteTrigger`, put it in the create body:
+        `job_config.ccr.session_context.sources = [{"git_repository": {"url": "https://github.com/Wikia/monde-claude-setup"}}, {"git_repository": {"url": "https://github.com/Wikia/fandom_plugins_marketplace.git"}}]`.
+      - With the cloud tools, read the create tool's schema and use its parameter for the
+        repository or sources. The name can be `sources`, `repository`, `repo`, `git_repository`
+        or sit inside `session_context` or `job_config`. Do not skip it because the name differs.
+      - If the create tool has no such parameter, create the task, then set the repository with
+        the update tool in the same run.
+      - **Verify.** After each create or update, read the task back and check that
+        `session_request.config.sources` holds that repository. If it does not, try the update
+        once more. If it still does not, add `Attach repository by hand` to the report.
+      - An existing task with no repository, or with another one, is `changed`: set the
+        repository as above.
       - A task without its connectors or its repository fails at run time, so the user must see
-        these lines.
+        the `by hand` lines.
 
    - **Duplicates.**
       - Pick the enabled task.
