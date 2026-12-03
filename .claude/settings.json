@@ -53,6 +53,8 @@
   },
   "enableAllProjectMcpServers": true,
   "allowedMcpServers": [
+    { "serverName": "aws-docs" },
+    { "serverUrl": "https://knowledge-mcp.global.api.aws*" },
     { "serverUrl": "https://mcp.slack.com/*" },
     { "serverUrl": "https://mcp.atlassian.com/*" },
     { "serverUrl": "https://api.githubcopilot.com/*" }

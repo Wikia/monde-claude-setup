@@ -42,7 +42,7 @@ directory loads these files as project-level settings. There is no setup script 
 | `.claude/settings.json` | Pre-approved Slack, Atlassian and `jq` tools, and the hooks below |
 | `.claude/skills/create-routines/` | The skill that makes the user's cloud scheduled tasks match `routines/` |
 | `.config/<plugin>/` | Config files a plugin reads from `$HOME/.config/<plugin>/` |
-| `.mcp.json` | MCP servers offered to the session: `aws-docs` and `aws-knowledge` |
+| `.mcp.json` | MCP servers definitions |
 | `CLAUDE.md` | Notes every session must know |
 | `Makefile` | `set_cloud_env`, `check_env_settings` and `sync_routines`, called by the hooks |
 | `env_settings/configs/` | What the environment form must contain. The form cannot be read or set from a session, so these files are the record |
