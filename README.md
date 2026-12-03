@@ -111,7 +111,8 @@ The rows below the first one apply to the owner's session only.
 **Ownership.** A scheduled task belongs to one account and posts as that person. `owner` is the
 shared state that keeps a routine on one account: only the owner's session creates or updates the
 task, and every other session skips it. The sync identifies the person by the email of their Claude
-login (`claude auth status`), not by the git email, which can differ. If it cannot find that
+login (`claude auth status`, or `oauthAccount.emailAddress` in `.claude.json`, which also works in a
+cloud session), not by the git email, which can differ. If it cannot find that
 email, it changes nothing.
 
 To hand a routine over, change `owner` in a commit. The new owner's next session creates the

@@ -41,14 +41,14 @@ Fixed values for every routine:
 1. **Read the folders.** List `routines/*/` in the project directory and read the `ROUTINE.md`
    file of each folder.
 
-2. **Find out who the user is.** The identity is the email of the Claude login. Use the first
-   source that gives an email:
+2. **Find out who the user is.** The identity is the email of the Claude login. Use env set in cloud sessions:
 
-   1. `claude auth status | jq -r '.email // empty'` (the account this session is signed in to).
+    `printf '%s\n' "${CLAUDE_CODE_USER_EMAIL:-}"`
 
-   - Do not use `git config user.email`: the git identity can differ from the Claude login.
+   - Do not use `git config user.email`: the git identity can differ from the Claude login, and
+     in a cloud session it is `noreply@anthropic.com`.
    - Compare the email with each `owner`, ignoring case.
-   - If neither source gives an email, change nothing and reply only:
+   - If no source gives an email, change nothing and reply only:
      `Routines: not synced - cannot determine the Claude login email.`
 
 3. **Read the existing tasks.** The scheduled-task tools have different names in different
