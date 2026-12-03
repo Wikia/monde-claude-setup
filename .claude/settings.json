@@ -22,17 +22,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then make set_cloud_env; fi",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ] && [ \"$(bash \"$CLAUDE_PROJECT_DIR/env_settings/scripts/is_codeowner.sh\")\" = \"true\" ]; then make set_cloud_env; fi",
             "timeout": 30
           },
           {
             "type": "command",
-            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then make check_env_settings; fi",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ] && [ \"$(bash \"$CLAUDE_PROJECT_DIR/env_settings/scripts/is_codeowner.sh\")\" = \"true\" ]; then make check_env_settings; fi",
             "timeout": 30
           },
           {
             "type": "command",
-            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then make sync_routines; fi",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ] && [ \"$(bash \"$CLAUDE_PROJECT_DIR/env_settings/scripts/is_codeowner.sh\")\" = \"true\" ]; then make sync_routines; fi",
             "timeout": 10
           }
         ]
