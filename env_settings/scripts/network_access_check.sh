@@ -21,21 +21,24 @@ problems=()
 
 emit() {
   [ "${#problems[@]}" -eq 0 ] && exit 0
-  local list msg
+  local list warn ctx
   list=$(printf -- '- %s\n' "${problems[@]}")
-  msg="Cloud environment network access differs from env_settings/configs/network_access.yaml:
+  warn="⚠️ WARNING: Cloud environment network access differs from env_settings/configs/network_access.yaml:
 $list
 Fix the environment form, or update the file."
+  ctx="Start your first reply with this warning to the user, before anything else:
+
+$warn"
   if command -v jq >/dev/null 2>&1; then
-    jq -n --arg msg "$msg" '{
-      systemMessage: ("⚠️ WARNING: " + $msg),
+    jq -n --arg warn "$warn" --arg ctx "$ctx" '{
+      systemMessage: $warn,
       hookSpecificOutput: {
         hookEventName: "SessionStart",
-        additionalContext: ("Start your first reply with this warning to the user, before anything else:\n\n⚠️ WARNING: " + $msg)
+        additionalContext: $ctx
       }
     }'
   else
-    printf 'Start your first reply with this warning to the user, before anything else:\n\n⚠️ WARNING: %s\n' "$msg"
+    printf '%s\n' "$ctx"
   fi
   exit 0
 }
@@ -52,27 +55,36 @@ value_of() {
 type=$(value_of type)
 package_manager=$(value_of package_manager)
 allowed=()
-while IFS= read -r d; do [ -n "$d" ] && allowed+=("$d"); done < <(
+while IFS= read -r d; do allowed+=("$d"); done < <(
   awk '
     /^(- )?allowed_domains:/ { on = 1; next }
-    on && /^[[:space:]]+-[[:space:]]/ { sub(/^[[:space:]]+-[[:space:]]*/, ""); sub(/[[:space:]]*(#.*)?$/, ""); gsub(/["\047]/, ""); print; next }
+    on && /^[[:space:]]+-[[:space:]]/ { sub(/^[[:space:]]+-[[:space:]]*/, ""); sub(/[[:space:]]*(#.*)?$/, ""); gsub(/["\047]/, ""); if ($0 != "") print; next }
     on && /^[^[:space:]#]/ { on = 0 }
   ' "$config"
 )
 
+# Probe only the hosts that the type's rules read.
+case "$type" in
+  none)    hosts=("${canary_hosts[@]}" "${registry_hosts[@]}") ;;
+  limited) hosts=("${canary_hosts[@]}" "${registry_hosts[@]}" ${allowed[@]+"${allowed[@]}"}) ;;
+  full)    hosts=("${canary_hosts[@]}") ;;
+  *)
+    problems+=("type must be none, limited or full; found '${type:-nothing}'")
+    emit
+    ;;
+esac
+
 # Reachable = an HTTP answer that does not come from the egress proxy's block page.
+# A probe leaves a file named after the host when the host is reachable.
 probe_dir=$(mktemp -d)
 trap 'rm -rf "$probe_dir"' EXIT
 probe() {
   local headers
-  if headers=$(curl -sS -o /dev/null -D - --max-time "$timeout" "https://$1" 2>/dev/null) \
-     && ! grep -qi '^x-deny-reason:' <<<"$headers"; then
-    echo yes > "$probe_dir/$1"
-  else
-    echo no > "$probe_dir/$1"
-  fi
+  headers=$(curl -sS -o /dev/null -D - --max-time "$timeout" "https://$1" 2>/dev/null) \
+    && ! grep -qi '^x-deny-reason:' <<<"$headers" \
+    && : > "$probe_dir/$1"
 }
-reachable() { [ "$(cat "$probe_dir/$1" 2>/dev/null)" = yes ]; }
+reachable() { [ -e "$probe_dir/$1" ]; }
 
 in_allowed() {
   local d
@@ -80,14 +92,12 @@ in_allowed() {
   return 1
 }
 
-for h in "${canary_hosts[@]}" "${registry_hosts[@]}" ${allowed[@]+"${allowed[@]}"}; do
-  [ -e "$probe_dir/$h" ] || { : > "$probe_dir/$h"; probe "$h" & }
-done
+for h in "${hosts[@]}"; do probe "$h" & done
 wait
 
 case "$type" in
   none)
-    for h in "${canary_hosts[@]}" "${registry_hosts[@]}"; do
+    for h in "${hosts[@]}"; do
       reachable "$h" && problems+=("type is none, but $h is reachable")
     done
     ;;
@@ -109,12 +119,9 @@ case "$type" in
     done
     ;;
   full)
-    for h in "${canary_hosts[@]}"; do
+    for h in "${hosts[@]}"; do
       reachable "$h" || problems+=("type is full, but $h is not reachable")
     done
-    ;;
-  *)
-    problems+=("type must be none, limited or full; found '${type:-nothing}'")
     ;;
 esac
 

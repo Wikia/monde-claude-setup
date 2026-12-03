@@ -50,5 +50,12 @@
   "enabledPlugins": {
     "monetization-summary@fandom-plugins": true,
     "bi-weekly-reporter@fandom-plugins": true
-  }
+  },
+  "enableAllProjectMcpServers": true,
+  "allowedMcpServers": [
+    { "serverName": "aws-docs" },
+    { "serverUrl": "https://mcp.slack.com/*" },
+    { "serverUrl": "https://mcp.atlassian.com/*" },
+    { "serverUrl": "https://api.githubcopilot.com/*" }
+  ]
 }
